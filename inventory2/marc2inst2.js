@@ -457,6 +457,7 @@ try {
   const iconf = conf.items;
   const idmap = conf.makeInstMap;
   const mapcn = conf.callNumbers;
+  const snapSize = conf.snapshotSize || 10000;
   const addMap = conf.additionalMapTags;
   const supp = (conf.suppress && conf.suppress.tag) ? conf.suppress : '';
   let prefix = conf.hridPrefix;
@@ -917,7 +918,7 @@ try {
         writeOut(outs.instances, inst);
         ttl.instances++;
         // console.log(raw.mij.fields);
-        if (ttl.srs % 10000 === 0) {
+        if (ttl.srs % snapSize === 0) {
           let snap = makeSnap();
           writeOut(outs.snapshot, snap);
           ttl.snapshots++;

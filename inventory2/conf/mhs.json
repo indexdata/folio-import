@@ -1,5 +1,5 @@
 {
-    "nameSpace": "e40c9a83-4378-48c7-89ef-0364d492e1d6",
+    "nameSpace": "af169ef1-38b8-433d-b65c-f5f1648b7250",
     "refDir": "/home/charles/mhs/ref/inv",
     "tsvDir": "/home/charles/folio-import/etc/mhs",
     "mapFile": "",
@@ -10,5 +10,6 @@
     "noTitle": "[Unknown title]",
     "catDate": { "tag": "008" },
     "suppress": { "tag": "908", "subfield": "x", "value":"Y" },
-    "callNumbers": {}
+    "callNumbers": {},
+    "snapshotSize": 1000
 }
