@@ -618,7 +618,7 @@ try {
         obj[k] = d;
       });
       let cd = (obj.CREATE_DATE) ? new Date(obj.CREATE_DATE).toISOString().substring(0, 10) : '';
-      let su = (obj['BIB_MASTER.SUPPRESS_IN_OPAC'] === 'Y') ? true : false;
+      let su = (obj.SUPPRESS_IN_OPAC === 'Y' || obj['BIB_MASTER.SUPPRESS_IN_OPAC'] === 'Y') ? true : false;
       csvMap[obj['BIB_ID']] = { c: cd, s: su };
     }
   }
