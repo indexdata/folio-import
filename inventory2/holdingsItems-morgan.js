@@ -100,13 +100,13 @@ try {
   let confData = fs.readFileSync(confFile, { encoding: 'utf8' });
   let conf = JSON.parse(confData);
   ns = conf.nameSpace;
-  const csvFile = conf.addCsv;
   refDir = conf.refDir.replace(/^\./, confDir);
   let prefix = '';
   let hprefix = '';
   let iprefix = '';
   let wdir = path.dirname(mfhdFile);
   let fn = path.basename(mfhdFile, '.jsonl');
+  let csvFile = wdir + '/hsup.csv';
   let outBase = wdir + '/' + fn;
   for (let f in files) {
     let p = (f === 'err') ? outBase + '-' + f + '.mrc' : (f === 'idmap') ? outBase + '.map' : outBase + '-' + f + '.jsonl';
@@ -202,7 +202,7 @@ try {
         let k = head[e];
         obj[k] = d;
       });
-      let su = (obj['MFHD_MASTER.SUPPRESS_IN_OPAC'] === 'Y') ? true : false;
+      let su = (obj.SUPPRESS_IN_OPAC === 'Y' || obj['MFHD_MASTER.SUPPRESS_IN_OPAC'] === 'Y') ? true : false;
       suppMap[obj['MFHD_ID']] = su ;
     }
   }
