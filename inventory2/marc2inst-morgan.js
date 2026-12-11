@@ -755,6 +755,24 @@ try {
           }
         }
       }
+
+      // delete 035$z fields per customer request
+      if (marc.fields['035']) {
+        for (let x = 0; x < marc.fields['035'].length; x++) {
+          let f = marc.fields['035'][x];
+          for (let y = 0; y < f.subfields.length; y++) {
+            let s = f.subfields[y];
+            if (s.z) {
+              f.subfields.splice(y, 1);
+              y--;
+            }
+          }
+          if (!f.subfields[0]) {
+            marc.fields['035'].splice(x, 1);
+            x--;
+          } 
+        }
+      }
       
       if (prefix && marc.fields['001']) {
         let newData = { data: prefix + marc.fields['001'][0].data, _: marc.fields['001'][0]._ };
@@ -870,9 +888,13 @@ try {
             fields.forEach(f => {
               let actFields = [];
               if (mr.erps) {
-                f.subfields.forEach(a => {
-                  actFields.push({ ind1: f.ind1, ind2: f.ind2, subfields: [ a ]});
-                });
+                try {
+                  f.subfields.forEach(a => {
+                    actFields.push({ ind1: f.ind1, ind2: f.ind2, subfields: [ a ]});
+                  });
+                } catch (e) {
+                  console.log(`${e}`);
+                }
               } else {
                 actFields.push(f);
               }
@@ -966,7 +988,7 @@ try {
         writeOut(outs.instances, inst);
         ttl.instances++;
         // console.log(raw.mij.fields);
-        if (ttl.srs % 10000 === 0) {
+        if (ttl.srs % 1000 === 0) {
           let snap = makeSnap();
           writeOut(outs.snapshot, snap);
           ttl.snapshots++;
