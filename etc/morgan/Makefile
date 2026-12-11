@@ -23,7 +23,8 @@ in=$(data)/incoming
 raw=$(in)/Bib*mrc
 mfhds=$(in)/Holdings*mrc
 mfile=$(idir)/bibs.mrc
-supp=$(in)/Supp*xlsx
+supp=$(in)/BibSup*xlsx
+hsup=$(in)/HoldingsSup*xlsx
 xlsx=$(in)/Items*xlsx
 csv=$(in)/*Items.csv
 araw=$(in)/Author*mrc
@@ -34,11 +35,13 @@ instances: $(izip)
 	cp $(raw) $(mfile)
 	cat $(mfhds) >> $(mfile)
 	cd $(util); node xlsx2csv $(supp)
-	cd $(idir); rm -f sup.csv; ln -s $(in)/Supp*csv sup.csv
+	cd $(idir); rm -f sup.csv; ln -s $(in)/BibSup*csv sup.csv
 	cd $(inv2); node marc2inst-morgan $(conf) $(mfile) > $(log)/makeInst.log &
 	tail -f $(log)/makeInst.log
 
 items: $(xlsx)
+	cd $(util); node xlsx2csv $(hsup)
+	cd $(idir); rm -f hsup.csv; ln -s $(in)/HoldingsSup*csv hsup.csv
 	cd $(util); node xlsx2csv $(xlsx)
 	wc -l $(csv)
 	mv $(csv) $(idir)/items.csv
@@ -47,13 +50,11 @@ items: $(xlsx)
 
 
 split-inventory:
-	cd $(idir); split -l 120000 bibs-instances.jsonl in-
-	cd $(idir); split -l 120000 bibs-srs.jsonl sr-
-	cd $(idir); split -l 6000 bibs-presuc.jsonl pr-
-	cd $(idir); split -l 125000 bibs-mfhds-holdings.jsonl ho-
-	cd $(idir); split -l 110000 bibs-mfhds-items.jsonl it-
-	cd $(idir); split -l 6500 bibs-mfhds-bwp.jsonl bw-
-	cd $(idir); split -l 6000 bibs-mfhds-rel.jsonl re-
+	cd $(idir); split -l 80000 bibs-instances.jsonl in-
+	cd $(idir); split -l 80000 bibs-srs.jsonl sr-
+	cd $(idir); split -l 80000 bibs-mfhds-holdings.jsonl ho-
+	cd $(idir); split -l 90000 bibs-mfhds-items.jsonl it-
+	cd $(idir); split -l 5000 bibs-mfhds-bwp.jsonl bw-
 
 authorities: $(araw)
 	cd $(adir); rm -f auth.mrc; ln -s $(araw) auth.mrc

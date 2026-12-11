@@ -301,7 +301,7 @@ try {
         if (i.permanentLoanTypeId) {
           writeOut(outs.items, i);
           ttl.items++;
-          iseen[ihrid]++;
+          iseen[ihrid] = 1;
           return i.id;
         } else {
           if (!sl) console.log(`ERROR item loantype not found for "${lt}`);
