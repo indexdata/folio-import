@@ -259,12 +259,13 @@ try {
   }
   const bcseen = {};
   const occ = {};
+  const iseen = {}
 
   const makeItems = (r, holdings, inst, leader) => {
     if (dbug === 'i') console.log(r);
     let ihrid = r.ITEM_ID;
     let lt = 'Available';
-    if (ihrid) {
+    if (ihrid && !iseen[ihrid]) {
       let i = {
         _version: 1,
         id: uuid(ihrid, ns),
@@ -300,6 +301,7 @@ try {
         if (i.permanentLoanTypeId) {
           writeOut(outs.items, i);
           ttl.items++;
+          iseen[ihrid]++;
           return i.id;
         } else {
           if (!sl) console.log(`ERROR item loantype not found for "${lt}`);
@@ -309,6 +311,9 @@ try {
         if (!sl) console.log(`ERROR item material type not found for "${mt}" (${i.hrid})`);
         ttl.itemErr++;
       }
+    } else {
+      console.log(`ERROR: ITEM_ID ${ihrid} already used`);
+      ttl.itemErr++;
     }
   }
 
