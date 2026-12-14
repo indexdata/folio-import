@@ -51,8 +51,60 @@ const custMap = {
 
 const countryMap = {
   USA: 'US',
-  JAPAN: 'JP'
-}
+  'UNITED STATES': 'US',
+  'CZECH REPUBLIC': 'CZ',
+  ENGLAND: 'GB',
+  'GREAT BRITAIN': 'GB',
+  UK: 'GB',
+  'UNITED KINGDOM': 'GB',
+  WALES: 'GB',
+  SCOTLAND: 'GB',
+  HOLLAND: 'NL',
+  NETHERLANDS: 'NL',
+  'THE NETHERLANDS': 'NL',
+  RUSSIA: 'RU',
+  TURKEY: 'TR',
+  'SOUTH KOREA': 'KR',
+  'KOREA': 'KR',
+  'NORTHERN IRELAND': 'GB',
+  'REPUBLIC OF GEORGIA': 'GE',
+  CA: 'CA',
+  US: 'US',
+  FRA: 'FR',
+  AU: 'AU',
+  IT: 'IT',
+  CZ: 'CZ',
+  PARIS: 'FR',
+  COLUMBIA: 'CO',
+  WHALES: 'GB',
+  'WALES (UK)': 'GB',
+  'UNITE KINGDOM': 'GB',
+  'U.S.': 'US',
+  'TAIWAN, ROC': 'TW',
+  'SWITERLAND': 'CH',
+  'SCOTLAND/UK': 'GB',
+  'SCOTLAND, UK': 'GB',
+  'VATICAN STATE': 'VA',
+  'P. OF MONACO': 'MC',
+  NZ: 'NZ',
+  'ITALY EUROPA': 'IT',
+  'HONGKONG. SAR, CHINA': 'HK',
+  'HONG KONG SAR CHI': 'HK',
+  'FR': 'FR',
+  'FINDLAND': 'FI',
+  ES: 'ES',
+  DE: 'DE',
+  CH: 'CH',
+  BE: 'BE',
+  'ENLGAND': 'GB',
+  AUS: 'AU',
+  'DUTCH CARIBBEAN': 'SX',
+  'BRITISH COLUMBIA': 'CA',
+  AMSTERDAM: 'NL',
+  '0IRELAND': 'IE',
+  '2USA': 'US',
+  '20JAPAN': 'JP'
+};
 
 const makeNote = (mesg, userId, noteTypeId, popCo, popUser, ltype) => {
   const note = {
@@ -154,6 +206,14 @@ try {
   }
   // throw(custMap);
 
+  let ccodes = fs.readFileSync('../etc/_shared/countryCodes.tsv', { encoding: 'utf8' });
+  ccodes.split('\n').forEach(l => {
+    let [k, v] = l.split(/\t/);
+    k = k.toUpperCase().replace(/ \(.+/, '');
+    if (k) countryMap[k] = v;
+  });
+  // throw(JSON.stringify(countryMap));
+
   let csv = fs.readFileSync(inFile, {encoding: 'utf8'});
   inRecs = parse(csv, {
     columns: true,
@@ -199,10 +259,14 @@ try {
     let city = p.PermAddressCity;
     let state = p.PermAddressState;
     let zip = p.PermAddressZip;
-    let country = p.PermAddressCountry;
+    let country = p.PermAddressCountry || '';
+    country = country.toUpperCase();
     let ccode = countryMap[country];
     if (country && ! ccode) {
       console.log(`WARN Country code not found for ${country}`);
+    }
+    if (!uid) {
+      continue;
     }
     if (!useen[uid]) {
       u = {
@@ -315,12 +379,13 @@ try {
           let t = custMap[l].t;
           let d = p[l];
           if (d) {
-            if (t.match(/DATE/)) {
+            if (t.match(/DATE/) && d !== 'N/A') {
               try {
                 d = d;
+                d = d.replace(/(\d+)[A-z]+/, '$1');
                 d = new Date(d).toISOString().substring(0, 10);
               } catch(e) {
-                console.log(`WARN "${d}" is not a valid date for "${l}"`);
+                console.log(`WARN "${d}" is not a valid date for "${l}" (PatronID ${uid})`);
                 d = ''
               }
             }
