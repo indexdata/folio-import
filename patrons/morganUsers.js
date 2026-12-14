@@ -183,16 +183,15 @@ try {
     let ln = p['LastName'];
     let fn = p['FirstName'];
     let mn = p['MiddleName'];
-    let ext = p.InstitutionID;
+    let act = (p.Active === 'Y') ? true : false;
     let group = p.PatronGroup;
     let groupId = refData.usergroups[group] || refData.usergroups.Staff;
-    let dept = '';
     let edate = p.ExpireDate;
     let cdate = p['CREATED'];
     let bdate = '';
     let bc = p.PatronBarcode;
     let email = p.Email;
-    let un = '';
+    let un = p.Username || '';
     let ph = p.Phone;
     let mp = p.MobilePhone;
     let add1 = p.PermAddress1;
@@ -208,7 +207,7 @@ try {
     if (!useen[uid]) {
       u = {
         id: uuid(uid, ns),
-        active: true,
+        active: act,
         patronGroup: groupId,
         personal: {
           lastName: ln,
@@ -216,10 +215,10 @@ try {
           middleName: mn,
           addresses: []
         },
+        externalSystemId: uid,
         customFields: {}
       };
       if (un) u.username = un;
-      if (ext) u.externalSystemId = ext;
       if (cdate) {
         try {
           let dstr = new Date(cdate).toISOString().substring(0, 10);
