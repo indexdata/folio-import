@@ -664,6 +664,7 @@ try {
       let inst = {};
       let marc = {};
       let bibCallNum = { value: '', type: ''};
+
       try { 
         marc = parseMarc(r)
       } catch(e) {
@@ -671,6 +672,16 @@ try {
         ttl.errors++;
         writeOut(outs.err, r, true);
         continue;
+      }
+
+      // delete non numeric field tags starting with 'u'
+      if (r.match(/\d{9}u/)) {
+        for (let tag in marc.fields) {
+          if (tag.match(/^u/)) { 
+            delete marc.fields[tag];
+            if (process.env.DEBUG) console.log(`INFO deleting non-numeric field (${tag})`)
+          }
+        };
       }
 
       if (marc.fields['004'] && conf.hasMfhd) {
