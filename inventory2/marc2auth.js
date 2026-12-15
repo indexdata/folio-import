@@ -11,6 +11,7 @@ let rawFile = process.argv[3];
 const schemaDir = './schemas';
 let ldr;
 let ns;
+let jobId;
 const refData = {};
 const outs = {};
 const seen = {};
@@ -249,6 +250,7 @@ try {
   let confData = fs.readFileSync(confFile, { encoding: 'utf8' });
   let conf = JSON.parse(confData);
   ns = conf.nameSpace;
+  let snapSize = conf.snapshotSize || 10000;
   refDir = conf.refDir.replace(/^\./, confDir);
   rulesFile = refDir + '/marc-authority.json';
   let wdir = path.dirname(rawFile);
@@ -353,10 +355,7 @@ try {
   }
 
   let start = new Date().valueOf();
-  let snap = makeSnap();
-  writeOut(outs.snapshot, snap);
-  ttl.snapshots++;
-  let jobId = snap.jobExecutionId;
+  
 
   const fileStream = fs.createReadStream(rawFile, { encoding: 'utf8' });
   
@@ -486,6 +485,12 @@ try {
         if (rec.subjectHeadings === '') rec.subjectHeadings = 'z';
         writeOut(outs.authorities, rec);
         ttl.authorities++;
+        if (ttl.srs % snapSize === 0) {
+          let snap = makeSnap();
+          writeOut(outs.snapshot, snap);
+          ttl.snapshots++;
+          jobId = snap.jobExecutionId;
+        }
         let srsObj = makeSrs(raw, jobId, rec.id, rec.naturalId, rec.discoverySuppress);
         writeOut(outs.srs, srsObj);
         ttl.srs++;
