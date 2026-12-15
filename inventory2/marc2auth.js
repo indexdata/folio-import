@@ -64,6 +64,7 @@ const funcs = {
 }
 
 const applyRules = function (ent, field, allFields, tag) {
+  if (tag === '667') ent.applyRulesOnConcatenatedData = true;
   let data = '';
   let aoc = ent.applyRulesOnConcatenatedData || false;
   let dls = ent.subFieldDelimiter || '';
