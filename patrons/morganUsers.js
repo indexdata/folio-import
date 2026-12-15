@@ -379,14 +379,14 @@ try {
           let t = custMap[l].t;
           let d = p[l];
           if (d) {
-            if (t.match(/DATE/) && d !== 'N/A') {
+            if (t.match(/DATE/)) {
               try {
                 d = d;
                 d = d.replace(/(\d+)[A-z]+/, '$1');
                 d = new Date(d).toISOString().substring(0, 10);
               } catch(e) {
-                console.log(`WARN "${d}" is not a valid date for "${l}" (PatronID ${uid})`);
-                d = ''
+                if (d !== 'N/A') console.log(`WARN "${d}" is not a valid date for "${l}" (PatronID ${uid})`);
+                d = '';
               }
             }
             if (!cvals[id]) cvals[id] = [];
