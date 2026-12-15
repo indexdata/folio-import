@@ -12,5 +12,6 @@
     "catDate": { "tag": "", "subfield": "" },
     "suppress": { "tag": "" },
     "deleteTags": [],
-    "callNumbers": {}
+    "callNumbers": {},
+    "snapshotSize": 500
 }
