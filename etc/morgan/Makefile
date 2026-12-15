@@ -27,6 +27,8 @@ supp=$(in)/BibSup*xlsx
 hsup=$(in)/HoldingsSup*xlsx
 xlsx=$(in)/Items*xlsx
 csv=$(in)/*Items.csv
+usersx=$(in)/Users*xlsx
+ucsv=$(udir)/users.csv
 araw=$(in)/Author*mrc
 log=$(data)/log
 
@@ -65,6 +67,21 @@ split-authorities: $(adir)/auth-authorities.jsonl
 	cd $(adir); split -l 60000 auth-authorities.jsonl aut-
 	cd $(adir); split -l 60000 auth-srs.jsonl asr-
 
+users: $(usersx)
+	cd $(wd)/util; node xlsx2csv $(usersx)
+	rm -f $(ucsv)
+	ln -s $(in)/Users*csv $(ucsv)
+	wc $(ucsv)
+	cd $(wd)/patrons; node morganUsers $(ref)/usr $(ucsv) > $(log)/makeUsers.log
+	cat $(log)/makeUsers.log
+
+split-users: $(udir)/users-users.jsonl
+	cd $(udir); split -l 3000 users-users.jsonl uu-
+	cd $(udir); split -l 3000 users-perms.jsonl up-
+	cd $(udir); split -l 3000 users-request-prefs.jsonl ur-
+	cd $(udir); split -l 8000 users-notes.jsonl un-
+	wc -l $(udir)/u?-a?
+
 organizations: $(vzip)
 	cd $(vdir); rm -f vendors.sh; ln -s $(etc)/bin/vendors.sh .
 	cp $(vzip) $(vdir)
@@ -80,6 +97,7 @@ setup:
 	mkdir -p $(log)
 	mkdir -p $(idir)
 	mkdir -p $(adir)
+	mkdir -p $(udir)
 	mkdir -p $(vdir)
 	mkdir -p $(in)
 	cd $(wd); node migrationRef.js $(ref)
