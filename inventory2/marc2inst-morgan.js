@@ -767,8 +767,9 @@ try {
         }
       }
 
-      // delete 035$z fields per customer request
+      // delete 035$z fields per customer request and OCLC number normalization
       if (marc.fields['035']) {
+        let dupes = {};
         for (let x = 0; x < marc.fields['035'].length; x++) {
           let f = marc.fields['035'][x];
           for (let y = 0; y < f.subfields.length; y++) {
@@ -776,7 +777,15 @@ try {
             if (s.z) {
               f.subfields.splice(y, 1);
               y--;
-            }
+            } else if (s.a && s.a.match(/^\(OCoLC\)/)) {
+              s.a = s.a.replace(/^(.......)(o[nc][nm]?)?0*/, '$1');
+              if (dupes[s.a]) {
+                f.subfields.splice(y, 1);
+                y--;
+              }
+              dupes[s.a] = 1;
+            };
+            
           }
           if (!f.subfields[0]) {
             marc.fields['035'].splice(x, 1);
