@@ -18,9 +18,7 @@ let match = process.argv[3] || 'id';
       throw new Error('Can\'t find input file');
     }
 
-    const config = (fs.existsSync('./config.js')) ? require('./config.js') : require('./config.default.js');
-
-    const authToken = await getAuthToken(superagent, config.okapi, config.tenant, config.authpath, config.username, config.password);
+    const config = await getAuthToken(superagent);
 
     const fileStream = fs.createReadStream(inFile);
 
@@ -42,8 +40,10 @@ let match = process.argv[3] || 'id';
         let res = await superagent
           .put(url)
           .send(rec)
-          .set('x-okapi-token', authToken)
-          .set('content-type', 'application/json')
+          .set('User-Agent', config.agent)
+          .set('cookie', config.cookie)
+          .set('x-okapi-tenant', config.tenant)
+          .set('x-okapi-token', config.token)
           .set('accept', 'application/json');
       } catch (e) {
         console.log(e.response || e);
