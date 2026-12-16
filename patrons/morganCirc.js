@@ -11,8 +11,7 @@ try {
 }
 
 const ns = 'a8b3bbd8-dee6-4607-9835-ec252a7f7706';
-let usersCsv = process.argv[2];
-let inFile = process.argv[3];
+let inFile = process.argv[2];
 
 const files = {
   co: 'checkouts',
@@ -42,7 +41,7 @@ const parseDate = (date) => {
 
 (async () => {
   try {
-    if (!inFile) throw 'Usage: node morganCirc.js <users_csv_file> <circ_csv_file>';
+    if (!inFile) throw 'Usage: node morganCirc.js <circ_csv_file>';
     if (!fs.existsSync(inFile)) throw `Can't find user file: ${inFile}!`;
     let dir = path.dirname(inFile);
 
@@ -54,7 +53,7 @@ const parseDate = (date) => {
     // throw(files);
 
     const data = {};
-    const p2bc = {}
+    const umap = {}
     for (let f in rfiles) {
       data[f] = {};
       let fn = `${dir}/${rfiles[f]}`;
@@ -67,17 +66,16 @@ const parseDate = (date) => {
       for await (let line of rl) {
         let j = JSON.parse(line);
         if (j.barcode) {
-          data[f][j.barcode] = j;
-          if (j.customFields) {
-            p2bc[j.customFields.legacyRecordNumber] = j.barcode
-          }
+          let k = j.externalSystemId;
+          if (!k) k = (j.barcode) ? j.barcode.replace(/^PAT/, '') : '';
+          if (k) umap[k] = { bc: j.barcode, active: j.active };
         } else if (j.code) {
           data[f][j.code] = j.id;
           if (j.name) data[f][j.name] = j.id;
         }
       }
     }
-    // throw(data);
+    throw(umap);
 
     let csv = fs.readFileSync(inFile, {encoding: 'utf8'});
     inRecs = parse(csv, {
