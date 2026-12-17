@@ -173,6 +173,7 @@ try {
       input: fileStream,
       crlfDelay: Infinity
     });
+    console.log(`INFO Creating instance map from ${mfn}...`);
     for await (let line of rl) {
       let c = line.split(/\|/);
       let k = c[0];
@@ -190,6 +191,7 @@ try {
   const suppMap = {};
   let clc = 0;
   let head;
+  console.log(`INFO Creating suppression map from ${csvFile}...`);
   for await (let line of rl) {
     clc++;
     line = line.replace(/\uFEFF/, '');
@@ -203,7 +205,7 @@ try {
         obj[k] = d;
       });
       let su = (obj.SUPPRESS_IN_OPAC === 'Y' || obj['MFHD_MASTER.SUPPRESS_IN_OPAC'] === 'Y') ? true : false;
-      suppMap[obj['MFHD_ID']] = su ;
+      if (su) suppMap[obj['MFHD_ID']] = su ;
     }
   }
   // throw(suppMap);
@@ -224,6 +226,7 @@ try {
     skip_empty_lines: true,
     bom: true
   });
+  console.log(`INFO parsing items from ${itemFile}...`);
   rawItems.forEach(r => {
     let mid = r.MFHD_ID;
     delete r.MFHD_ID;
