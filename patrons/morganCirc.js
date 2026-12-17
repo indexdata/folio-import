@@ -21,6 +21,7 @@ const files = {
 
 const rfiles = {
   users: 'users.jsonl',
+  items: 'items.jsonl',
   sp: 'service-points.jsonl'
 }
 
@@ -53,7 +54,8 @@ const parseDate = (date) => {
     // throw(files);
 
     const data = {};
-    const umap = {}
+    const imap = {};
+    const umap = {};
     for (let f in rfiles) {
       data[f] = {};
       let fn = `${dir}/${rfiles[f]}`;
@@ -63,19 +65,25 @@ const parseDate = (date) => {
         input: fileStream,
         crlfDelay: Infinity
       });
+      let tt = 0;
       for await (let line of rl) {
         let j = JSON.parse(line);
-        if (j.barcode) {
+        tt++;
+        if (f === 'users') {
           let k = j.externalSystemId;
           if (!k) k = (j.barcode) ? j.barcode.replace(/^PAT/, '') : '';
-          if (k) umap[k] = { bc: j.barcode, active: j.active };
+          if (k) umap[k] = { bc: j.barcode, active: j.active, expirationDate: j.expirationDate };
         } else if (j.code) {
           data[f][j.code] = j.id;
           if (j.name) data[f][j.name] = j.id;
+        } else if (f === 'items') {
+          imap[j.hrid] = j.barcode;
         }
       }
+      console.log(`INFO ${f} mapped:`, tt);
     }
-    throw(umap);
+    // throw(umap);
+    // throw(imap);
 
     let csv = fs.readFileSync(inFile, {encoding: 'utf8'});
     inRecs = parse(csv, {
@@ -89,19 +97,21 @@ const parseDate = (date) => {
 
     const today = new Date().valueOf();
 
-    let spId = data.sp.CIRC;
+    let spId = data.sp['Reading Room'];
+    // throw(spId);
 
     const ttl = { count: 0, checkouts: 0, inactives: 0, errors: 0}
     for (let x = 0; x < inRecs.length; x++) {
       ttl.count++;
       let r = inRecs[x];
       if (process.env.DEBUG) console.log(r);
-      let pnum = r['RECORD #(Patron)'];
-      let ubc = r['P BARCODE'] || p2bc[pnum];
-      if (!ubc) ubc = dumBarcode;
-      let ibc = r['BARCODE'];
-      let ld = r['OUT DATE'];
-      let dd = r['DUE DATE'];
+      let pnum = r.PatronID;
+      let user = umap[pnum];
+      let ubc = (user) ? user.bc : '';
+      let iid = r['Item ID'];
+      let ibc = imap[iid];
+      let ld = r.Charged;
+      let dd = r.Discharged;
       if (!ubc) {
         console.log(`ERROR Patron barcode not found for ${pnum}`);
         ttl.errors++;
@@ -114,8 +124,8 @@ const parseDate = (date) => {
         writeOut(files.er, r);
         continue;
       }
-      let user = data.users[ubc];
       if (user) {
+        console.log(user);
         let exp = user.expirationDate; 
         let ldStr = parseDate(ld);
         let ddStr = parseDate(dd);
